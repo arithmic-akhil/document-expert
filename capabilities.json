@@ -1,0 +1,205 @@
+{
+  "agent": {
+    "id": "document-expert",
+    "name": "Document Expert",
+    "version": "1.0.0",
+    "description": "A helpful assistant that answers user questions based on the provided document. It supports file uploads for document processing and maintains a chat history for each session.",
+    "type": "service",
+    "tags": [
+      "document analysis",
+      "chat",
+      "history"
+    ]
+  },
+  "communication": {
+    "protocol": "http",
+    "base_url": "http://localhost:8000",
+    "authentication": {
+      "type": "none"
+    },
+    "message_format": "json",
+    "supported_content_types": [
+      "application/json",
+      "multipart/form-data"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "chat",
+      "name": "Chat with Document Expert",
+      "description": "Send a message to the document expert for question answering and document analysis. Supports file uploads for document processing.",
+      "function_name": "chat",
+      "endpoint": {
+        "path": "/chat",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "multipart/form-data"
+        }
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "session_id",
+          "message"
+        ],
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "Unique session identifier",
+            "location": "form"
+          },
+          "message": {
+            "type": "string",
+            "description": "Question or message to send to the agent",
+            "location": "form"
+          },
+          "files": {
+            "type": "file",
+            "description": "Optional files to upload (PDF, TXT, DOCX, XLSX)",
+            "formats": [
+              "pdf",
+              "txt",
+              "docx",
+              "xlsx"
+            ],
+            "maxSize": "1073741824",
+            "location": "form"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "response": {
+            "type": "string",
+            "description": "Response from the document expert"
+          },
+          "session_id": {
+            "type": "string",
+            "description": "Unique session identifier"
+          }
+        }
+      },
+      "error_handling": {
+        "400": "Bad Request - Invalid input parameters",
+        "413": "Payload Too Large - File size limit exceeded",
+        "500": "Internal Server Error - Unexpected server error"
+      },
+      "usage_examples": [
+        "Example: Send a question to the document expert",
+        "Example: Upload a document for analysis"
+      ],
+      "tags": [
+        "Chat"
+      ],
+      "summary": "Send a message to the document expert"
+    },
+    {
+      "id": "get_messages",
+      "name": "Get Chat History",
+      "description": "Retrieve chat history for a specific session.",
+      "function_name": "get_messages",
+      "endpoint": {
+        "path": "/history/{session_id}",
+        "method": "GET",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "session_id"
+        ],
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "Unique session identifier",
+            "location": "path"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "messages": {
+            "type": "array",
+            "description": "List of chat messages"
+          }
+        }
+      },
+      "error_handling": {
+        "400": "Bad Request - Invalid session_id",
+        "404": "Not Found - Session not found",
+        "500": "Internal Server Error - Unexpected server error"
+      },
+      "usage_examples": [
+        "Example: Get chat history for session abc123"
+      ],
+      "tags": [
+        "History"
+      ],
+      "summary": "Get chat history"
+    },
+    {
+      "id": "clear_messages",
+      "name": "Clear Chat History",
+      "description": "Clear all chat history for a specific session.",
+      "function_name": "clear_messages",
+      "endpoint": {
+        "path": "/history/{session_id}",
+        "method": "DELETE",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      },
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "session_id"
+        ],
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "description": "Unique session identifier",
+            "location": "path"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "error_handling": {
+        "400": "Bad Request - Invalid session_id",
+        "404": "Not Found - Session not found",
+        "500": "Internal Server Error - Unexpected server error"
+      },
+      "usage_examples": [
+        "Example: Clear chat history for session abc123"
+      ],
+      "tags": [
+        "History"
+      ],
+      "summary": "Clear chat history"
+    }
+  ],
+  "sample_queries": [
+    "Send a question to the document expert",
+    "Upload a document for analysis",
+    "Get chat history for session abc123",
+    "Clear chat history for session abc123"
+  ],
+  "health_check": {
+    "endpoint": "/health",
+    "method": "GET",
+    "expected_status": 200
+  },
+  "metadata": {
+    "created_at": "2022-01-01T00:00:00Z",
+    "updated_at": "2022-01-01T00:00:00Z",
+    "maintainer": "Document Expert Team",
+    "documentation_url": "http://localhost:8000/docs",
+    "openapi_url": "http://localhost:8000/openapi.json"
+  }
+}

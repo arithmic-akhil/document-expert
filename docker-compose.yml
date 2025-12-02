@@ -1,0 +1,25 @@
+services:
+  document-expert:
+    build: .
+    container_name: document-expert
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MONGO_URL=mongodb://agents-mongo:27017
+      - DB_NAME=document-expert-db
+    stdin_open: true
+    ports:
+      - "5000"
+    tty: true
+    networks:
+      - agents-net
+      - agents-db-net
+    # depends_on:
+    #   agents-mongo:
+    #       condition: service_started
+    #       required: true
+
+networks:
+  agents-net:
+    external: true
+  agents-db-net:
+    external: true
